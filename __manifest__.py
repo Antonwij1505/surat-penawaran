@@ -1,6 +1,6 @@
 {
     "name": "AGI - Surat Penawaran & Form PO Customer",
-    "version": "16.0.1.2.0",
+    "version": "16.0.1.2.1",
     "category": "Sales",
     "summary": "Generator Surat Penawaran dan Form Purchase Order (PO) Customer",
     "author": "AGI",

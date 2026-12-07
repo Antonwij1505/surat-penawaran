@@ -251,5 +251,5 @@
               name="Surat Penawaran (SPH)"
               parent="sale.sale_order_menu"
               action="action_surat_penawaran"
-              sequence="5"/>
+              sequence="11"/>
 </odoo>
