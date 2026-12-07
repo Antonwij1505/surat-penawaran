@@ -1,12 +1,13 @@
 {
     "name": "AGI - Surat Penawaran & Form PO Customer",
-    "version": "16.0.1.1.0",
+    "version": "16.0.1.2.0",
     "category": "Sales",
     "summary": "Generator Surat Penawaran dan Form Purchase Order (PO) Customer",
     "author": "AGI",
     "license": "LGPL-3",
-    "depends": ["base", "sale", "product", "contacts", "account", "mail", "crm"],
+    "depends": ["base", "sale", "product", "contacts", "account", "mail", "crm", "hr"],
     "data": [
+        "security/surat_penawaran_security.xml",
         "security/ir.model.access.csv",
         "data/surat_penawaran_data.xml",
         "data/customer_po_data.xml",

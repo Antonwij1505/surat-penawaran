@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_surat_penawaran" model="ir.module.category">
+            <field name="name">Surat Penawaran &amp; PO</field>
+            <field name="description">Manajemen Hak Akses Surat Penawaran dan Form PO Customer</field>
+            <field name="sequence">21</field>
+        </record>
+
+        <record id="group_surat_penawaran_user" model="res.groups">
+            <field name="name">Salesman (Dokumen Milik Sendiri)</field>
+            <field name="category_id" ref="module_category_surat_penawaran"/>
+        </record>
+
+        <record id="group_surat_penawaran_team_leader" model="res.groups">
+            <field name="name">Team Leader / Supervisor (Tim Sendiri)</field>
+            <field name="category_id" ref="module_category_surat_penawaran"/>
+            <field name="implied_ids" eval="[(4, ref('group_surat_penawaran_user'))]"/>
+        </record>
+
+        <record id="group_surat_penawaran_manager" model="res.groups">
+            <field name="name">Manager / Direksi / Finance (Semua Dokumen)</field>
+            <field name="category_id" ref="module_category_surat_penawaran"/>
+            <field name="implied_ids" eval="[(4, ref('group_surat_penawaran_team_leader'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+
+        <!-- Tier 1: Salesman (Dokumen Milik Sendiri) -->
+        <record id="rule_surat_penawaran_own" model="ir.rule">
+            <field name="name">Surat Penawaran: Milik Sendiri</field>
+            <field name="model_id" ref="model_surat_penawaran"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|', ('user_id', '=', user.id), ('user_id', '=', False)]</field>
+        </record>
+
+        <record id="rule_surat_penawaran_line_own" model="ir.rule">
+            <field name="name">Surat Penawaran Line: Milik Sendiri</field>
+            <field name="model_id" ref="model_surat_penawaran_line"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|', ('surat_id.user_id', '=', user.id), ('surat_id.user_id', '=', False)]</field>
+        </record>
+
+        <record id="rule_customer_po_own" model="ir.rule">
+            <field name="name">Form PO Customer: Milik Sendiri</field>
+            <field name="model_id" ref="model_customer_po"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|', ('salesperson_id', '=', user.id), ('salesperson_id', '=', False)]</field>
+        </record>
+
+        <record id="rule_customer_po_line_own" model="ir.rule">
+            <field name="name">Form PO Customer Line: Milik Sendiri</field>
+            <field name="model_id" ref="model_customer_po_line"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|', ('po_id.salesperson_id', '=', user.id), ('po_id.salesperson_id', '=', False)]</field>
+        </record>
+
+        <!-- Tier 2: Team Leader / Supervisor (Milik Sendiri + Tim Sendiri) -->
+        <record id="rule_surat_penawaran_team" model="ir.rule">
+            <field name="name">Surat Penawaran: Team Leader / Supervisor</field>
+            <field name="model_id" ref="model_surat_penawaran"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_team_leader'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|', '|', ('user_id', '=', user.id), ('user_id.sale_team_id.user_id', '=', user.id), ('user_id.employee_ids.parent_id.user_id', '=', user.id)]</field>
+        </record>
+
+        <record id="rule_surat_penawaran_line_team" model="ir.rule">
+            <field name="name">Surat Penawaran Line: Team Leader / Supervisor</field>
+            <field name="model_id" ref="model_surat_penawaran_line"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_team_leader'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|', '|', ('surat_id.user_id', '=', user.id), ('surat_id.user_id.sale_team_id.user_id', '=', user.id), ('surat_id.user_id.employee_ids.parent_id.user_id', '=', user.id)]</field>
+        </record>
+
+        <record id="rule_customer_po_team" model="ir.rule">
+            <field name="name">Form PO Customer: Team Leader / Supervisor</field>
+            <field name="model_id" ref="model_customer_po"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_team_leader'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|', '|', ('salesperson_id', '=', user.id), ('salesperson_id.sale_team_id.user_id', '=', user.id), ('salesperson_id.employee_ids.parent_id.user_id', '=', user.id)]</field>
+        </record>
+
+        <record id="rule_customer_po_line_team" model="ir.rule">
+            <field name="name">Form PO Customer Line: Team Leader / Supervisor</field>
+            <field name="model_id" ref="model_customer_po_line"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_team_leader'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|', '|', ('po_id.salesperson_id', '=', user.id), ('po_id.salesperson_id.sale_team_id.user_id', '=', user.id), ('po_id.salesperson_id.employee_ids.parent_id.user_id', '=', user.id)]</field>
+        </record>
+
+        <!-- Tier 3: Manager / Direksi / Finance / System Admin (Semua Dokumen) -->
+        <record id="rule_surat_penawaran_all" model="ir.rule">
+            <field name="name">Surat Penawaran: Manager / Direksi / Finance (Semua)</field>
+            <field name="model_id" ref="model_surat_penawaran"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_manager')), (4, ref('base.group_system'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="rule_surat_penawaran_line_all" model="ir.rule">
+            <field name="name">Surat Penawaran Line: Manager / Direksi / Finance (Semua)</field>
+            <field name="model_id" ref="model_surat_penawaran_line"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_manager')), (4, ref('base.group_system'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="rule_customer_po_all" model="ir.rule">
+            <field name="name">Form PO Customer: Manager / Direksi / Finance (Semua)</field>
+            <field name="model_id" ref="model_customer_po"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_manager')), (4, ref('base.group_system'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <record id="rule_customer_po_line_all" model="ir.rule">
+            <field name="name">Form PO Customer Line: Manager / Direksi / Finance (Semua)</field>
+            <field name="model_id" ref="model_customer_po_line"/>
+            <field name="groups" eval="[(4, ref('group_surat_penawaran_manager')), (4, ref('base.group_system'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <function model="surat.penawaran" name="_init_security_group_assignments"/>
+    </data>
+</odoo>

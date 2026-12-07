@@ -133,6 +133,8 @@
                 <field name="salesperson_id"/>
                 <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
                 <filter string="Disetujui" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <separator/>
+                <filter string="PO Saya" name="my_pos" domain="[('salesperson_id', '=', uid)]"/>
                 <group expand="0" string="Group By">
                     <filter string="Customer / Instansi" name="groupby_partner" context="{'group_by': 'partner_id'}"/>
                     <filter string="Salesperson" name="groupby_sales" context="{'group_by': 'salesperson_id'}"/>
@@ -148,6 +150,7 @@
         <field name="res_model">customer.po</field>
         <field name="view_mode">tree,form</field>
         <field name="search_view_id" ref="view_customer_po_search"/>
+        <field name="context">{'search_default_my_pos': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">
                 Buat Form Purchase Order (PO) Customer Baru!

@@ -1,8 +1,10 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_surat_penawaran,surat.penawaran,model_surat_penawaran,,1,1,1,1
-access_surat_penawaran_manager,surat.penawaran.manager,model_surat_penawaran,,1,1,1,1
-access_surat_penawaran_line,surat.penawaran.line,model_surat_penawaran_line,,1,1,1,1
-access_surat_penawaran_line_manager,surat.penawaran.line.manager,model_surat_penawaran_line,,1,1,1,1
-access_customer_po,customer.po,model_customer_po,,1,1,1,1
-access_customer_po_line,customer.po.line,model_customer_po_line,,1,1,1,1
-access_send_wa_wizard,send.wa.wizard,model_send_wa_wizard,,1,1,1,1
+access_surat_penawaran,surat.penawaran,model_surat_penawaran,group_surat_penawaran_user,1,1,1,1
+access_surat_penawaran_manager,surat.penawaran.manager,model_surat_penawaran,group_surat_penawaran_manager,1,1,1,1
+access_surat_penawaran_line,surat.penawaran.line,model_surat_penawaran_line,group_surat_penawaran_user,1,1,1,1
+access_surat_penawaran_line_manager,surat.penawaran.line.manager,model_surat_penawaran_line,group_surat_penawaran_manager,1,1,1,1
+access_customer_po,customer.po,model_customer_po,group_surat_penawaran_user,1,1,1,1
+access_customer_po_manager,customer.po.manager,model_customer_po,group_surat_penawaran_manager,1,1,1,1
+access_customer_po_line,customer.po.line,model_customer_po_line,group_surat_penawaran_user,1,1,1,1
+access_customer_po_line_manager,customer.po.line.manager,model_customer_po_line,group_surat_penawaran_manager,1,1,1,1
+access_send_wa_wizard,send.wa.wizard,model_send_wa_wizard,group_surat_penawaran_user,1,1,1,1

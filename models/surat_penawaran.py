@@ -538,3 +538,91 @@ class SuratPenawaran(models.Model):
                     terms.append(extra_str)
 
         return terms
+
+    @api.model
+    def _init_security_group_assignments(self):
+        """Seed initial Surat Penawaran & Form PO security group memberships once on install/upgrade."""
+        base_user = self.env.ref("base.group_user", raise_if_not_found=False)
+        group_user = self.env.ref(
+            "agi_surat_penawaran.group_surat_penawaran_user",
+            raise_if_not_found=False,
+        )
+        if base_user and group_user and group_user not in base_user.sudo().implied_ids:
+            base_user.sudo().write({"implied_ids": [(4, group_user.id)]})
+
+        ICP = self.env["ir.config_parameter"].sudo()
+        param_key = "agi_surat_penawaran.security_groups_seeded_v1"
+        if ICP.get_param(param_key) == "1":
+            return
+
+        group_leader = self.env.ref(
+            "agi_surat_penawaran.group_surat_penawaran_team_leader",
+            raise_if_not_found=False,
+        )
+        group_manager = self.env.ref(
+            "agi_surat_penawaran.group_surat_penawaran_manager",
+            raise_if_not_found=False,
+        )
+        if not group_leader and not group_manager:
+            return
+
+        Users = self.env["res.users"].sudo()
+        Groups = self.env["res.groups"].sudo()
+        Teams = self.env["crm.team"].sudo()
+        Employees = self.env["hr.employee"].sudo()
+
+        active_internal = Users.search([("share", "=", False), ("active", "=", True)])
+        team_leaders = Teams.search([("active", "=", True), ("user_id", "!=", False)]).mapped("user_id")
+
+        sales_hide_purchase_groups = Groups.search([("name", "ilike", "Sembunyikan Tab Purchase")])
+        restricted_sales_users = sales_hide_purchase_groups.mapped("users")
+
+        hr_sales_emps = Employees.search([
+            ("active", "=", True),
+            ("department_id.name", "ilike", "Sales"),
+        ])
+        hr_sales_leaders = hr_sales_emps.mapped("parent_id").filtered(
+            lambda e: e.user_id and e.department_id and "sales" in (e.department_id.name or "").lower()
+        ).mapped("user_id")
+
+        leader_users = (team_leaders | hr_sales_leaders) & active_internal
+
+        grading_sup = self.env.ref(
+            "sales_grading_triwulan.group_sales_grading_supervisor",
+            raise_if_not_found=False,
+        )
+        if grading_sup:
+            leader_users |= (grading_sup.sudo().users & active_internal)
+
+        manager_users = Users.browse()
+        group_system = self.env.ref("base.group_system", raise_if_not_found=False)
+        if group_system:
+            manager_users |= group_system.sudo().users
+
+        grading_mgr = self.env.ref(
+            "sales_grading_triwulan.group_sales_grading_manager",
+            raise_if_not_found=False,
+        )
+        if grading_mgr:
+            manager_users |= grading_mgr.sudo().users
+
+        group_sale_mgr = self.env.ref("sales_team.group_sale_manager", raise_if_not_found=False)
+        if group_sale_mgr:
+            candidate_mgrs = group_sale_mgr.sudo().users - team_leaders - restricted_sales_users
+            manager_users |= candidate_mgrs
+
+        integrasi_users = active_internal.filtered(
+            lambda u: (u.login or "").lower().startswith("integrasi-")
+        )
+        manager_users |= integrasi_users
+        manager_users = manager_users & active_internal
+
+        if group_manager and manager_users:
+            group_manager.sudo().write({"users": [(4, u.id) for u in manager_users]})
+
+        pure_leaders = leader_users - manager_users
+        if group_leader and pure_leaders:
+            group_leader.sudo().write({"users": [(4, u.id) for u in pure_leaders]})
+
+        ICP.set_param(param_key, "1")
+
